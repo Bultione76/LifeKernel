@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>Life Kernel — 数字生命</title>
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;--text:#c9d1d9;--text2:#8b949e;--accent:#58a6ff;--danger:#f85149;--font:system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--text);height:100dvh;display:flex;overflow:hidden}
+/* Config screen */
+.config{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;width:100%;padding:24px}
+.config h1{color:var(--accent);margin-bottom:8px;font-size:22px}
+.config p{color:var(--text2);margin-bottom:20px;font-size:14px;text-align:center;max-width:360px}
+.config input{width:320px;max-width:90vw;padding:12px 16px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text);font-size:14px;margin-bottom:10px;outline:none}
+.config input:focus{border-color:var(--accent)}
+.config button{padding:12px 40px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.config button:hover{background:#4090e0}
+/* Sidebar */
+.sidebar{width:260px;min-width:260px;background:var(--bg2);display:flex;flex-direction:column;border-right:1px solid var(--border)}
+.sidebar-header{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.sidebar-header .logo{font-size:16px;font-weight:700;color:var(--accent);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar-header button{width:34px;height:34px;flex-shrink:0;border:1px solid var(--border);border-radius:8px;background:var(--bg3);color:var(--text);font-size:16px;cursor:pointer}
+.sidebar-header button:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sidebar-list{flex:1;overflow-y:auto;padding:8px}
+.life-item{display:flex;align-items:center;padding:10px 12px;margin:1px 0;border-radius:8px;cursor:pointer;gap:10px;border:1px solid transparent}
+.life-item:hover{background:var(--bg3)}.life-item.active{background:var(--bg3);border-color:var(--border)}
+.life-item .avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;flex-shrink:0}
+.life-item .info{flex:1;min-width:0}.life-item .name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.life-item .meta{font-size:11px;color:var(--text2)}
+.life-item .del{opacity:0;background:none;border:none;color:var(--danger);font-size:18px;cursor:pointer}.life-item:hover .del{opacity:0.5}.life-item .del:hover{opacity:1}
+.sidebar-footer{padding:12px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--text2)}
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.chat-area{flex:1;overflow-y:auto;padding:24px 20px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text2);gap:8px}
+.empty .icon{font-size:48px;opacity:0.3}
+.msg{max-width:78%;display:flex;gap:12px;animation:fadeIn 0.2s}
+.msg.user{flex-direction:row-reverse;align-self:flex-end}
+.msg .bubble{padding:10px 16px;border-radius:16px;line-height:1.6;font-size:15px;word-break:break-word;white-space:pre-wrap}
+.msg.user .bubble{background:var(--accent);color:#fff;border-bottom-right-radius:6px}
+.msg.luna .bubble{background:var(--bg2);border:1px solid var(--border);border-bottom-left-radius:6px}
+.msg .avatar-msg{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;align-self:flex-end}
+.msg.luna .avatar-msg{background:var(--bg3)}.msg.user .avatar-msg{background:var(--accent)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+/* Typing */
+.typing{display:none;align-self:flex-start;margin-left:42px}
+.typing.show{display:flex;gap:4px;padding:8px 12px}
+.typing span{width:8px;height:8px;border-radius:50%;background:var(--text2);animation:dot 1.4s infinite}
+.typing span:nth-child(2){animation-delay:0.2s}.typing span:nth-child(3){animation-delay:0.4s}
+@keyframes dot{0%,80%,100%{opacity:0.2}40%{opacity:1}}
+/* Input */
+.input-area{padding:12px 20px 20px;background:var(--bg)}
+.input-wrapper{display:flex;align-items:flex-end;gap:10px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:8px 8px 8px 18px}
+.input-wrapper:focus-within{border-color:var(--accent)}
+.input-wrapper textarea{flex:1;background:transparent;border:none;color:var(--text);font-size:14px;font-family:var(--font);outline:none;resize:none;max-height:120px;line-height:1.5;padding:6px 0;min-height:24px}
+.input-wrapper button{width:38px;height:38px;min-width:38px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-size:18px;cursor:pointer}
+.input-wrapper button:hover{background:#4090e0}.input-wrapper button:disabled{background:var(--bg3);color:var(--text2)}
+/* Dialog */
+.dialog{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:200;align-items:center;justify-content:center}
+.dialog.show{display:flex}
+.dialog-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px;width:340px;max-width:90vw}
+.dialog-box h3{font-size:16px;margin-bottom:16px}
+.dialog-box label{display:block;font-size:12px;color:var(--text2);margin:10px 0 4px}
+.dialog-box input,.dialog-box select{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px;outline:none}
+.dialog-box input:focus,.dialog-box select:focus{border-color:var(--accent)}
+.dialog-box button{width:100%;padding:12px;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;margin-top:12px}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#4090e0}
+.btn-ghost{background:transparent;color:var(--text2)}.btn-ghost:hover{color:var(--text)}
+/* Mobile */
+@media(max-width:768px){
+  .sidebar{position:fixed;top:0;left:-280px;bottom:0;z-index:50;padding-top:50px;box-shadow:4px 0 30px rgba(0,0,0,0.6)}
+  .sidebar.open{left:0}
+  .chat-area{padding:56px 12px 12px}.msg{max-width:92%}.msg .bubble{font-size:16px}
+}
+.sidebar-toggle{display:none;position:fixed;top:12px;left:12px;z-index:100;width:38px;height:38px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text);font-size:18px;cursor:pointer}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:49}
+@media(max-width:768px){.sidebar-toggle{display:flex;align-items:center;justify-content:center}.overlay.show{display:block}}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- Config -->
+<div class="config" id="configPage">
+  <h1>Life Kernel</h1>
+  <p>请输入你获得的服务器地址和密钥</p>
+  <input id="cfgUrl" placeholder="服务器地址, 如 https://example.com:3000">
+  <input id="cfgKey" placeholder="API Key">
+  <input id="cfgUser" placeholder="你的昵称 (可选)">
+  <button onclick="saveConfig()">开始</button>
+</div>
+
+<!-- Chat UI -->
+<div id="chatPage" style="display:none;height:100%;width:100%">
+  <button class="sidebar-toggle" onclick="toggleSb()">☰</button>
+  <div class="overlay" id="overlay" onclick="toggleSb()"></div>
+
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <button class="btn-ghost" style="font-size:11px;padding:4px 8px;width:auto" onclick="showConfig()">⚙</button>
+      <span class="logo">Life Kernel</span>
+      <button onclick="showCreate()">+</button>
+    </div>
+    <div class="sidebar-list" id="lifeList"></div>
+    <div class="sidebar-footer" id="sidebarFooter"></div>
+  </div>
+
+  <div class="main">
+    <div class="chat-area" id="chat">
+      <div class="empty"><div class="icon">✨</div><div>创建一个数字生命开始对话</div></div>
+    </div>
+    <div class="typing" id="typing"><span></span><span></span><span></span></div>
+    <div class="input-area">
+      <div class="input-wrapper">
+        <textarea id="message" rows="1" placeholder="输入消息..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'" disabled></textarea>
+        <button id="sendBtn" onclick="send()" disabled>↑</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create dialog -->
+<div class="dialog" id="createDialog">
+  <div class="dialog-box">
+    <h3>创建数字生命</h3>
+    <label>名字</label><input id="newName" value="Luna" placeholder="起个名字">
+    <label>性格</label>
+    <select id="newArchetype">
+      <option value="warm_companion">温暖陪伴</option>
+      <option value="rational_scholar">理性学者</option>
+      <option value="genki_cheerful">元气活力</option>
+      <option value="introspective_poet">内省诗人</option>
+      <option value="rebel_youth">反骨少年</option>
+    </select>
+    <button class="btn-primary" onclick="createLife()">创建</button>
+    <button class="btn-ghost" onclick="document.getElementById('createDialog').classList.remove('show')">取消</button>
+  </div>
+</div>
+
+<script>
+let BASE = '', AUTH = '', USER = '';
+let activeId = null;
+let lives = [];
+let abortCtrl = null;
+let needNewBubble = false, bubbleTimer = null;
+
+// ── Config ──
+function saveConfig() {
+  BASE = document.getElementById('cfgUrl').value.trim().replace(/\/$/,'');
+  AUTH = document.getElementById('cfgKey').value.trim();
+  USER = document.getElementById('cfgUser').value.trim() || 'me';
+  if (!BASE || !AUTH) return alert('请填写服务器地址和密钥');
+  localStorage.setItem('lk_config', JSON.stringify({base:BASE,auth:AUTH,user:USER}));
+  document.getElementById('configPage').style.display = 'none';
+  document.getElementById('chatPage').style.display = '';
+  document.getElementById('sidebarFooter').textContent = '用户: ' + USER;
+  init();
+}
+function showConfig() {
+  document.getElementById('cfgUrl').value = BASE;
+  document.getElementById('cfgKey').value = AUTH;
+  document.getElementById('cfgUser').value = USER;
+  document.getElementById('configPage').style.display = '';
+  document.getElementById('chatPage').style.display = 'none';
+}
+
+// ── Init ──
+let cfg = localStorage.getItem('lk_config');
+if (cfg) {
+  const c = JSON.parse(cfg);
+  BASE = c.base; AUTH = c.auth; USER = c.user || 'me';
+  document.getElementById('configPage').style.display = 'none';
+  document.getElementById('chatPage').style.display = '';
+  document.getElementById('sidebarFooter').textContent = '用户: ' + USER;
+} else {
+  document.getElementById('configPage').style.display = '';
+  document.getElementById('chatPage').style.display = 'none';
+}
+
+function api(p) {
+  let sep = p.includes('?') ? '&' : '?';
+  return BASE + p + sep + 'key=' + AUTH + '&user=' + USER;
+}
+
+async function init() {
+  lives = JSON.parse(localStorage.getItem('lk_lives_'+USER)||'[]');
+  renderSidebar();
+  // Sync with server
+  try {
+    const r = await fetch(api('/v1/admin/lives'));
+    if (r.ok) {
+      const sl = await r.json();
+      for (const li of sl) {
+        if (!lives.find(l=>l.id===li.id)) lives.unshift({id:li.id,name:li.name,archetype:li.archetype});
+      }
+      saveLives(); renderSidebar();
+      if (!activeId && lives.length>0) select(lives[0].id);
+    }
+  } catch(e) { document.getElementById('sidebarFooter').textContent = '连接失败'; }
+}
+if (cfg) init();
+
+// ── UI ──
+function toggleSb() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('overlay').classList.toggle('show'); }
+function showCreate() { document.getElementById('createDialog').classList.add('show'); document.getElementById('newName').focus(); }
+function saveLives() { localStorage.setItem('lk_lives_'+USER, JSON.stringify(lives)); }
+
+async function createLife() {
+  const name = document.getElementById('newName').value.trim();
+  if (!name) return;
+  const archetype = document.getElementById('newArchetype').value;
+  document.getElementById('createDialog').classList.remove('show');
+  const r = await fetch(api('/v1/life'), {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,archetype,user_id:USER})});
+  const d = await r.json();
+  lives.unshift({id:d.life_id,name,archetype});
+  saveLives(); renderSidebar(); select(d.life_id);
+}
+
+async function select(id) {
+  activeId = id; renderSidebar();
+  document.getElementById('message').disabled = false;
+  document.getElementById('sendBtn').disabled = false;
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+  const info = await fetch(api('/v1/life/'+id)).then(r=>r.json());
+  const chat = document.getElementById('chat');
+  chat.innerHTML = '';
+  const convs = await fetch(api('/v1/life/'+id+'/conversations')).then(r=>r.json());
+  if (convs.length===0) chat.innerHTML = '<div class="empty"><div class="icon">💬</div><div>开始和 '+info.name+' 对话吧</div></div>';
+  else convs.forEach(c => {
+    const txt = c.content||'';
+    if (c.role!=='user' && txt.includes('\n---\n') && !txt.includes('---记忆---')) {
+      txt.split('\n---\n').forEach(p => { const t = p.trim(); if (t) msg(c.role==='user'?'user':'luna',t); });
+    } else {
+      msg(c.role==='user'?'user':'luna', txt);
+    }
+  });
+  document.getElementById('message').focus();
+  updateFooter();
+}
+
+async function send() {
+  const ta = document.getElementById('message');
+  const text = ta.value.trim();
+  if (!text || !activeId) return;
+  ta.value = ''; ta.style.height = 'auto';
+  msg('user', text);
+
+  const sendBtn = document.getElementById('sendBtn');
+  sendBtn.disabled = true; sendBtn.textContent = '■'; sendBtn.onclick = stop;
+  ta.disabled = true;
+  const typingEl = document.getElementById('typing');
+  typingEl.classList.add('show');
+  await new Promise(r => requestAnimationFrame(r));
+
+  abortCtrl = new AbortController();
+  const resp = await fetch(api('/v1/chat/stream'), {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({life_id:activeId,message:text}),
+    signal: abortCtrl.signal
+  }).catch(()=>null);
+
+  abortCtrl = null; typingEl.classList.remove('show');
+  sendBtn.disabled = false; sendBtn.textContent = '↑'; sendBtn.onclick = send;
+  ta.disabled = false; ta.focus();
+  if (!resp || !resp.ok) return;
+
+  const reader = resp.body.getReader();
+  const decoder = new TextDecoder();
+  let bubbles = [msgStream()], raw = '';
+
+  try {
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value, {stream:true});
+      for (const line of chunk.split('\n')) {
+        if (!line.startsWith('data: ')) continue;
+        const payload = line.slice(6);
+        if (!payload || payload.startsWith('error:') || payload==='[DONE]') continue;
+        let content = '';
+        try { content = JSON.parse(payload); } catch(e) { content = payload; }
+        if (!content || typeof content !== 'string') continue;
+        raw += content;
+        const SEP = '\n---\n';
+        if (raw.includes(SEP) && !raw.includes('---记忆---')) {
+          const parts = raw.split(SEP);
+          for (let i=0; i<parts.length-1; i++) {
+            const txt = parts[i].replace(/^\n?---\n?|\n?---$/g,'').trim();
+            if (txt) {
+              bubbles[bubbles.length-1].querySelector('.bubble').textContent = txt;
+              needNewBubble = true; showTyping();
+              if (bubbleTimer) clearTimeout(bubbleTimer);
+              bubbleTimer = setTimeout(() => {
+                if (needNewBubble && raw.trim()) {
+                  bubbles.push(msgStream()); bubbles[bubbles.length-1].querySelector('.bubble').textContent = raw;
+                  needNewBubble = false; hideTyping();
+                }
+              }, 1800 + Math.random() * 700);
+            }
+          }
+          raw = parts[parts.length-1].replace(/^\n?---\n?|\n?---$/g,'');
+        }
+        if (bubbles.length===0) bubbles.push(msgStream());
+        if (!needNewBubble && raw) bubbles[bubbles.length-1].querySelector('.bubble').textContent = raw;
+        if (raw.trim() && !needNewBubble) hideTyping();
+        scrollChat();
+      }
+    }
+  } catch(e) {}
+  updateFooter();
+}
+
+function stop() { if (abortCtrl) abortCtrl.abort(); }
+
+function msg(type, text) {
+  const d = document.createElement('div'); d.className = 'msg '+type;
+  d.innerHTML = '<div class="avatar-msg">'+(type==='user'?'👤':'✨')+'</div><div class="bubble">'+text+'</div>';
+  const chat = document.getElementById('chat');
+  const emp = chat.querySelector('.empty'); if (emp) emp.remove();
+  chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
+}
+
+function msgStream() {
+  const d = document.createElement('div'); d.className = 'msg luna';
+  d.innerHTML = '<div class="avatar-msg">✨</div><div class="bubble"></div>';
+  const chat = document.getElementById('chat');
+  const emp = chat.querySelector('.empty'); if (emp) emp.remove();
+  chat.appendChild(d);
+  return d;
+}
+
+function scrollChat() { const c=document.getElementById('chat'); c.scrollTop=c.scrollHeight; }
+function showTyping() { document.getElementById('typing').classList.add('show'); scrollChat(); }
+function hideTyping() { document.getElementById('typing').classList.remove('show'); }
+function updateFooter() {
+  if (activeId) {
+    fetch(api('/v1/life/'+activeId)).then(r=>r.json()).then(i=>{
+      document.getElementById('sidebarFooter').textContent = i.relation_label+' · '+i.em_total+'EM · '+i.memory_count+'记忆';
+    }).catch(()=>{});
+  }
+}
+
+function renderSidebar() {
+  document.getElementById('lifeList').innerHTML = lives.map(l => {
+    const colors = ['#58a6ff','#7ee787','#f0883e','#a371f7','#f778ba','#e94560'];
+    const c = colors[l.name.charCodeAt(0)%colors.length];
+    const labels = {warm_companion:'温暖陪伴',rational_scholar:'理性学者',genki_cheerful:'元气活力',introspective_poet:'内省诗人',rebel_youth:'反骨少年'};
+    return '<div class="life-item'+(l.id===activeId?' active':'')+'" onclick="select(\''+l.id+'\')"><div class="avatar" style="background:'+c+'">'+l.name[0]+'</div><div class="info"><div class="name">'+l.name+'</div><div class="meta">'+(labels[l.archetype]||l.archetype)+'</div></div><button class="del" onclick="event.stopPropagation();del(\''+l.id+'\')">×</button></div>';
+  }).join('');
+}
+
+async function del(id) {
+  if (!confirm('删除？')) return;
+  await fetch(api('/v1/life/'+id), {method:'DELETE'});
+  lives = lives.filter(l=>l.id!==id); saveLives();
+  if (activeId===id) activeId = lives.length>0 ? lives[0].id : null;
+  if (activeId) select(activeId); else document.getElementById('chat').innerHTML = '<div class="empty"><div class="icon">✨</div><div>创建一个数字生命</div></div>';
+  renderSidebar();
+}
+</script>
+</body>
+</html>
