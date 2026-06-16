@@ -5,33 +5,44 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
 <title>Life Kernel — 数字生命</title>
 <style>
-:root{--bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;--text:#c9d1d9;--text2:#8b949e;--accent:#58a6ff;--danger:#f85149;--font:system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;--text:#c9d1d9;--text2:#8b949e;--accent:#58a6ff;--danger:#f85149;--warn:#d29922;--success:#3fb950;--font:system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+:root.light{--bg:#ffffff;--bg2:#f6f8fa;--bg3:#eaeef2;--border:#d0d7de;--text:#1f2328;--text2:#656d76;--accent:#0969da;--danger:#cf222e;--warn:#9a6700;--success:#1a7f37}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:var(--font);background:var(--bg);color:var(--text);height:100dvh;display:flex;overflow:hidden}
-/* Config screen */
+/* Toast */
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast>div{pointer-events:auto;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:500;animation:slideDown 0.3s;max-width:90vw}
+.toast-err{background:var(--danger);color:#fff}.toast-warn{background:var(--warn);color:#fff}.toast-ok{background:var(--success);color:#fff}
+@keyframes slideDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+/* Config */
 .config{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;width:100%;padding:24px}
-.config h1{color:var(--accent);margin-bottom:8px;font-size:22px}
+.config h1{color:var(--accent);margin-bottom:8px;font-size:28px}
 .config p{color:var(--text2);margin-bottom:20px;font-size:14px;text-align:center;max-width:360px}
 .config input{width:320px;max-width:90vw;padding:12px 16px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text);font-size:14px;margin-bottom:10px;outline:none}
 .config input:focus{border-color:var(--accent)}
-.config button{padding:12px 40px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
-.config button:hover{background:#4090e0}
+.config button{padding:12px 48px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.config button:hover{opacity:0.85}
+.config .retry{background:var(--bg3);color:var(--text2);margin-top:12px;font-size:13px;font-weight:400}
 /* Sidebar */
 .sidebar{width:260px;min-width:260px;background:var(--bg2);display:flex;flex-direction:column;border-right:1px solid var(--border)}
-.sidebar-header{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.sidebar-header{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
 .sidebar-header .logo{font-size:16px;font-weight:700;color:var(--accent);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sidebar-header button{width:34px;height:34px;flex-shrink:0;border:1px solid var(--border);border-radius:8px;background:var(--bg3);color:var(--text);font-size:16px;cursor:pointer}
-.sidebar-header button:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sidebar-header .hbtn{width:32px;height:32px;flex-shrink:0;border:1px solid var(--border);border-radius:8px;background:var(--bg3);color:var(--text);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.sidebar-header .hbtn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
 .sidebar-list{flex:1;overflow-y:auto;padding:8px}
 .life-item{display:flex;align-items:center;padding:10px 12px;margin:1px 0;border-radius:8px;cursor:pointer;gap:10px;border:1px solid transparent}
 .life-item:hover{background:var(--bg3)}.life-item.active{background:var(--bg3);border-color:var(--border)}
-.life-item .avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;flex-shrink:0}
+.life-item .avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;flex-shrink:0;color:#fff}
 .life-item .info{flex:1;min-width:0}.life-item .name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .life-item .meta{font-size:11px;color:var(--text2)}
-.life-item .del{opacity:0;background:none;border:none;color:var(--danger);font-size:18px;cursor:pointer}.life-item:hover .del{opacity:0.5}.life-item .del:hover{opacity:1}
+.life-item .actions{display:flex;gap:4px;opacity:0}.life-item:hover .actions{opacity:1}
+.life-item .actions button{width:24px;height:24px;background:none;border:none;color:var(--text2);font-size:16px;cursor:pointer;border-radius:4px}.life-item .actions button:hover{color:var(--danger);background:var(--bg)}
 .sidebar-footer{padding:12px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--text2)}
 /* Main */
 .main{flex:1;display:flex;flex-direction:column;min-width:0}
+.chat-header{display:none;padding:12px 20px;border-bottom:1px solid var(--border);font-size:14px;font-weight:500;background:var(--bg2);align-items:center;gap:8px}
+.chat-header.show{display:flex}
+.chat-header .ch-name{font-weight:600}.chat-header .ch-meta{font-size:12px;color:var(--text2)}
 .chat-area{flex:1;overflow-y:auto;padding:24px 20px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
 .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text2);gap:8px}
 .empty .icon{font-size:48px;opacity:0.3}
@@ -41,7 +52,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100dv
 .msg.user .bubble{background:var(--accent);color:#fff;border-bottom-right-radius:6px}
 .msg.luna .bubble{background:var(--bg2);border:1px solid var(--border);border-bottom-left-radius:6px}
 .msg .avatar-msg{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;align-self:flex-end}
-.msg.luna .avatar-msg{background:var(--bg3)}.msg.user .avatar-msg{background:var(--accent)}
+.msg.luna .avatar-msg{background:var(--bg3)}.msg.user .avatar-msg{background:var(--accent);color:#fff}
 @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 /* Typing */
 .typing{display:none;align-self:flex-start;margin-left:42px}
@@ -54,24 +65,36 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100dv
 .input-wrapper{display:flex;align-items:flex-end;gap:10px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:8px 8px 8px 18px}
 .input-wrapper:focus-within{border-color:var(--accent)}
 .input-wrapper textarea{flex:1;background:transparent;border:none;color:var(--text);font-size:14px;font-family:var(--font);outline:none;resize:none;max-height:120px;line-height:1.5;padding:6px 0;min-height:24px}
+.input-wrapper textarea::placeholder{color:var(--text2)}
 .input-wrapper button{width:38px;height:38px;min-width:38px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-size:18px;cursor:pointer}
-.input-wrapper button:hover{background:#4090e0}.input-wrapper button:disabled{background:var(--bg3);color:var(--text2)}
-/* Dialog */
+.input-wrapper button:hover{opacity:0.85}.input-wrapper button:disabled{background:var(--bg3);color:var(--text2)}
+/* Dialogs */
 .dialog{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:200;align-items:center;justify-content:center}
 .dialog.show{display:flex}
-.dialog-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px;width:340px;max-width:90vw}
+.dialog-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px;width:380px;max-width:90vw;max-height:80vh;overflow-y:auto}
 .dialog-box h3{font-size:16px;margin-bottom:16px}
 .dialog-box label{display:block;font-size:12px;color:var(--text2);margin:10px 0 4px}
 .dialog-box input,.dialog-box select{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px;outline:none}
 .dialog-box input:focus,.dialog-box select:focus{border-color:var(--accent)}
 .dialog-box button{width:100%;padding:12px;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;margin-top:12px}
-.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#4090e0}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{opacity:0.85}
 .btn-ghost{background:transparent;color:var(--text2)}.btn-ghost:hover{color:var(--text)}
+/* Memory list */
+.mem-item{padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.mem-item .mem-type{font-size:10px;color:var(--accent);text-transform:uppercase;margin-bottom:2px}
+.mem-item .mem-text{color:var(--text);line-height:1.5}
+.mem-item .mem-meta{font-size:11px;color:var(--text2);margin-top:4px}
+.mem-keyword{display:inline-block;font-size:10px;padding:2px 6px;margin:2px 2px 0 0;background:var(--bg3);color:var(--text2);border-radius:4px}
+/* Tabs */
+.tabs{display:flex;gap:0;margin-bottom:12px}
+.tabs button{flex:1;padding:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:13px;cursor:pointer}
+.tabs button:first-child{border-radius:8px 0 0 8px}.tabs button:last-child{border-radius:0 8px 8px 0}
+.tabs button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 /* Mobile */
 @media(max-width:768px){
   .sidebar{position:fixed;top:0;left:-280px;bottom:0;z-index:50;padding-top:50px;box-shadow:4px 0 30px rgba(0,0,0,0.6)}
   .sidebar.open{left:0}
-  .chat-area{padding:56px 12px 12px}.msg{max-width:92%}.msg .bubble{font-size:16px}
+  .chat-header.show{display:none}.chat-area{padding:56px 12px 12px}.msg{max-width:92%}.msg .bubble{font-size:16px}
 }
 .sidebar-toggle{display:none;position:fixed;top:12px;left:12px;z-index:100;width:38px;height:38px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text);font-size:18px;cursor:pointer}
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:49}
@@ -81,39 +104,44 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100dv
 </head>
 <body>
 
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
 <!-- Config -->
 <div class="config" id="configPage">
   <h1>Life Kernel</h1>
-  <p>请输入你获得的服务器地址和密钥</p>
-  <input id="cfgUrl" placeholder="服务器地址, 如 https://example.com:3000">
-  <input id="cfgKey" placeholder="API Key">
-  <input id="cfgUser" placeholder="你的昵称 (可选)">
+  <p>输入你的昵称开始测试</p>
+  <input id="cfgUser" placeholder="你的昵称" autocomplete="off">
   <button onclick="saveConfig()">开始</button>
 </div>
 
 <!-- Chat UI -->
 <div id="chatPage" style="display:none;height:100%;width:100%">
+<style>#chatPage.show{display:flex!important}</style>
   <button class="sidebar-toggle" onclick="toggleSb()">☰</button>
   <div class="overlay" id="overlay" onclick="toggleSb()"></div>
 
   <div class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <button class="btn-ghost" style="font-size:11px;padding:4px 8px;width:auto" onclick="showConfig()">⚙</button>
       <span class="logo">Life Kernel</span>
-      <button onclick="showCreate()">+</button>
+      <button class="hbtn" title="切换主题" onclick="toggleTheme()">◐</button>
+      <button class="hbtn" title="记忆" onclick="showMemories()">📋</button>
+      <button class="hbtn" title="创建生命" onclick="showCreate()">+</button>
+      <button class="hbtn" title="设置" onclick="showSettings()">⚙</button>
     </div>
     <div class="sidebar-list" id="lifeList"></div>
     <div class="sidebar-footer" id="sidebarFooter"></div>
   </div>
 
   <div class="main">
+    <div class="chat-header" id="chatHeader"><span class="ch-name" id="chName"></span><span class="ch-meta" id="chMeta"></span></div>
     <div class="chat-area" id="chat">
       <div class="empty"><div class="icon">✨</div><div>创建一个数字生命开始对话</div></div>
     </div>
     <div class="typing" id="typing"><span></span><span></span><span></span></div>
     <div class="input-area">
       <div class="input-wrapper">
-        <textarea id="message" rows="1" placeholder="输入消息..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'" disabled></textarea>
+        <textarea id="message" rows="1" placeholder="输入消息… Shift+Enter 换行" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'" disabled></textarea>
         <button id="sendBtn" onclick="send()" disabled>↑</button>
       </div>
     </div>
@@ -127,94 +155,162 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);height:100dv
     <label>名字</label><input id="newName" value="Luna" placeholder="起个名字">
     <label>性格</label>
     <select id="newArchetype">
-      <option value="warm_companion">温暖陪伴</option>
-      <option value="rational_scholar">理性学者</option>
-      <option value="genki_cheerful">元气活力</option>
-      <option value="introspective_poet">内省诗人</option>
-      <option value="rebel_youth">反骨少年</option>
+      <option value="warm_companion">温暖陪伴 — 温柔体贴</option>
+      <option value="rational_scholar">理性学者 — 逻辑冷静</option>
+      <option value="genki_cheerful">元气活力 — 热情开朗</option>
+      <option value="introspective_poet">内省诗人 — 敏感深沉</option>
+      <option value="rebel_youth">反骨少年 — 叛逆独立</option>
     </select>
     <button class="btn-primary" onclick="createLife()">创建</button>
-    <button class="btn-ghost" onclick="document.getElementById('createDialog').classList.remove('show')">取消</button>
+    <button class="btn-ghost" onclick="closeDialog('createDialog')">取消</button>
+  </div>
+</div>
+
+<!-- Memory dialog -->
+<div class="dialog" id="memoryDialog">
+  <div class="dialog-box" style="width:440px">
+    <h3>记忆存档</h3>
+    <div id="memoryList"><p style="color:var(--text2)">加载中…</p></div>
+    <button class="btn-ghost" onclick="closeDialog('memoryDialog')">关闭</button>
+  </div>
+</div>
+
+<!-- Settings dialog -->
+<div class="dialog" id="settingsDialog">
+  <div class="dialog-box">
+    <h3>设置</h3>
+    <label>当前用户</label>
+    <p style="font-size:14px;font-weight:500;padding:8px 0" id="settingsUser"></p>
+    <label>服务器</label>
+    <p style="font-size:12px;color:var(--text2);padding:4px 0" id="settingsServer"></p>
+    <button class="btn-primary" onclick="localStorage.clear();location.reload()">退出登录</button>
+    <button class="btn-ghost" onclick="closeDialog('settingsDialog')">关闭</button>
   </div>
 </div>
 
 <script>
-let BASE = '', AUTH = '', USER = '';
-let activeId = null;
-let lives = [];
+let BASE = 'http://s4-2.yxsjmc.cn:20032';
+let TOKEN = '', USER = '';
+let activeId = null, lives = [];
 let abortCtrl = null;
 let needNewBubble = false, bubbleTimer = null;
+let theme = localStorage.getItem('lk_theme') || 'dark';
+
+// ── Toast ──
+function toast(msg, kind) {
+  const d = document.createElement('div');
+  d.className = 'toast-'+kind; d.textContent = msg;
+  document.getElementById('toast').appendChild(d);
+  setTimeout(() => d.remove(), 3500);
+}
+
+// ── Theme ──
+if (theme === 'light') document.documentElement.classList.add('light');
+function toggleTheme() {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.classList.toggle('light');
+  localStorage.setItem('lk_theme', theme);
+}
+
+// ── API ──
+function api(p) {
+  let sep = p.includes('?') ? '&' : '?';
+  return BASE + p + sep + 'token=' + TOKEN + '&user=' + USER;
+}
+
+async function apiFetch(path, opts) {
+  try {
+    const r = await fetch(api(path), opts);
+    if (r.status === 403 || r.status === 401) {
+      toast('登录已过期，请重新输入昵称', 'warn');
+      showLogin();
+      return null;
+    }
+    if (!r.ok) {
+      const txt = await r.text().catch(()=>'');
+      toast('请求失败 ('+r.status+'): '+txt, 'err');
+      return null;
+    }
+    return r;
+  } catch(e) {
+    toast('网络错误：无法连接服务器', 'err');
+    return null;
+  }
+}
 
 // ── Config ──
-function saveConfig() {
-  BASE = document.getElementById('cfgUrl').value.trim().replace(/\/$/,'');
-  AUTH = document.getElementById('cfgKey').value.trim();
-  USER = document.getElementById('cfgUser').value.trim() || 'me';
-  if (!BASE || !AUTH) return alert('请填写服务器地址和密钥');
-  localStorage.setItem('lk_config', JSON.stringify({base:BASE,auth:AUTH,user:USER}));
-  document.getElementById('configPage').style.display = 'none';
-  document.getElementById('chatPage').style.display = '';
-  document.getElementById('sidebarFooter').textContent = '用户: ' + USER;
-  init();
+async function saveConfig() {
+  const name = document.getElementById('cfgUser').value.trim();
+  if (!name) return toast('请输入昵称','warn');
+  const btn = document.querySelector('#configPage button');
+  btn.disabled = true; btn.textContent = '连接中…';
+  try {
+    const r = await fetch(BASE + '/v1/login', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});
+    if (!r.ok) { toast('昵称不在白名单中','err'); btn.disabled=false; btn.textContent='开始'; return; }
+    const d = await r.json();
+    TOKEN = d.token; USER = d.user;
+    localStorage.setItem('lk_token', TOKEN);
+    localStorage.setItem('lk_user', USER);
+    showChat();
+    init();
+  } catch(e) { toast('连接失败，请检查服务器','err'); btn.disabled=false; btn.textContent='开始'; }
 }
-function showConfig() {
-  document.getElementById('cfgUrl').value = BASE;
-  document.getElementById('cfgKey').value = AUTH;
-  document.getElementById('cfgUser').value = USER;
+
+function showLogin() {
+  TOKEN = ''; USER = '';
+  localStorage.removeItem('lk_token');
+  localStorage.removeItem('lk_user');
   document.getElementById('configPage').style.display = '';
+  document.getElementById('chatPage').classList.remove('show');
   document.getElementById('chatPage').style.display = 'none';
+}
+
+function showChat() {
+  document.getElementById('configPage').style.display = 'none';
+  document.getElementById('chatPage').classList.add('show');
+}
+
+function showSettings() {
+  document.getElementById('settingsUser').textContent = USER;
+  document.getElementById('settingsServer').textContent = BASE;
+  document.getElementById('settingsDialog').classList.add('show');
 }
 
 // ── Init ──
-let cfg = localStorage.getItem('lk_config');
-if (cfg) {
-  const c = JSON.parse(cfg);
-  BASE = c.base; AUTH = c.auth; USER = c.user || 'me';
-  document.getElementById('configPage').style.display = 'none';
-  document.getElementById('chatPage').style.display = '';
-  document.getElementById('sidebarFooter').textContent = '用户: ' + USER;
-} else {
-  document.getElementById('configPage').style.display = '';
-  document.getElementById('chatPage').style.display = 'none';
-}
-
-function api(p) {
-  let sep = p.includes('?') ? '&' : '?';
-  return BASE + p + sep + 'key=' + AUTH + '&user=' + USER;
-}
+TOKEN = localStorage.getItem('lk_token') || '';
+USER = localStorage.getItem('lk_user') || '';
+if (TOKEN) { showChat(); init(); } else { document.getElementById('configPage').style.display = ''; }
 
 async function init() {
   lives = JSON.parse(localStorage.getItem('lk_lives_'+USER)||'[]');
   renderSidebar();
-  // Sync with server
-  try {
-    const r = await fetch(api('/v1/admin/lives'));
-    if (r.ok) {
-      const sl = await r.json();
-      for (const li of sl) {
-        if (!lives.find(l=>l.id===li.id)) lives.unshift({id:li.id,name:li.name,archetype:li.archetype});
-      }
-      saveLives(); renderSidebar();
-      if (!activeId && lives.length>0) select(lives[0].id);
-    }
-  } catch(e) { document.getElementById('sidebarFooter').textContent = '连接失败'; }
+  const r = await apiFetch('/v1/admin/lives');
+  if (!r) return;
+  const sl = await r.json();
+  for (const li of sl) {
+    if (!lives.find(l=>l.id===li.id)) lives.unshift({id:li.id,name:li.name,archetype:li.archetype});
+  }
+  saveLives(); renderSidebar();
+  if (!activeId && lives.length>0) select(lives[0].id);
 }
-if (cfg) init();
 
 // ── UI ──
 function toggleSb() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('overlay').classList.toggle('show'); }
 function showCreate() { document.getElementById('createDialog').classList.add('show'); document.getElementById('newName').focus(); }
+function closeDialog(id) { document.getElementById(id).classList.remove('show'); }
 function saveLives() { localStorage.setItem('lk_lives_'+USER, JSON.stringify(lives)); }
 
 async function createLife() {
   const name = document.getElementById('newName').value.trim();
-  if (!name) return;
+  if (!name) return toast('请输入名字','warn');
   const archetype = document.getElementById('newArchetype').value;
-  document.getElementById('createDialog').classList.remove('show');
-  const r = await fetch(api('/v1/life'), {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,archetype,user_id:USER})});
+  closeDialog('createDialog');
+  const r = await apiFetch('/v1/life', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,archetype,user_id:USER})});
+  if (!r) return;
   const d = await r.json();
   lives.unshift({id:d.life_id,name,archetype});
   saveLives(); renderSidebar(); select(d.life_id);
+  toast('「'+name+'」已创建','ok');
 }
 
 async function select(id) {
@@ -223,21 +319,31 @@ async function select(id) {
   document.getElementById('sendBtn').disabled = false;
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('overlay').classList.remove('show');
-  const info = await fetch(api('/v1/life/'+id)).then(r=>r.json());
+
+  const infoR = await apiFetch('/v1/life/'+id);
+  if (!infoR) return;
+  const info = await infoR.json();
   const chat = document.getElementById('chat');
   chat.innerHTML = '';
-  const convs = await fetch(api('/v1/life/'+id+'/conversations')).then(r=>r.json());
-  if (convs.length===0) chat.innerHTML = '<div class="empty"><div class="icon">💬</div><div>开始和 '+info.name+' 对话吧</div></div>';
-  else convs.forEach(c => {
-    const txt = c.content||'';
-    if (c.role!=='user' && txt.includes('\n---\n') && !txt.includes('---记忆---')) {
-      txt.split('\n---\n').forEach(p => { const t = p.trim(); if (t) msg(c.role==='user'?'user':'luna',t); });
-    } else {
-      msg(c.role==='user'?'user':'luna', txt);
-    }
-  });
+
+  const convR = await apiFetch('/v1/life/'+id+'/conversations');
+  const convs = convR ? await convR.json() : [];
+  if (convs.length===0) {
+    chat.innerHTML = '<div class="empty"><div class="icon">💬</div><div>开始和 '+info.name+' 对话</div></div>';
+  } else {
+    convs.forEach(c => {
+      const txt = c.content||'';
+      if (c.role!=='user' && txt.includes('\n---\n') && !txt.includes('---记忆---')) {
+        txt.split('\n---\n').forEach(p => { const t = p.trim(); if (t) msg(c.role==='user'?'user':'luna',t); });
+      } else {
+        msg(c.role==='user'?'user':'luna', txt);
+      }
+    });
+  }
+  document.getElementById('chName').textContent = info.name;
+  document.getElementById('chMeta').textContent = info.relation_label+' · '+info.em_total+'EM · '+info.memory_count+'记忆';
+  document.getElementById('chatHeader').classList.add('show');
   document.getElementById('message').focus();
-  updateFooter();
 }
 
 async function send() {
@@ -250,8 +356,7 @@ async function send() {
   const sendBtn = document.getElementById('sendBtn');
   sendBtn.disabled = true; sendBtn.textContent = '■'; sendBtn.onclick = stop;
   ta.disabled = true;
-  const typingEl = document.getElementById('typing');
-  typingEl.classList.add('show');
+  showTyping();
   await new Promise(r => requestAnimationFrame(r));
 
   abortCtrl = new AbortController();
@@ -261,10 +366,13 @@ async function send() {
     signal: abortCtrl.signal
   }).catch(()=>null);
 
-  abortCtrl = null; typingEl.classList.remove('show');
+  abortCtrl = null; hideTyping();
   sendBtn.disabled = false; sendBtn.textContent = '↑'; sendBtn.onclick = send;
   ta.disabled = false; ta.focus();
-  if (!resp || !resp.ok) return;
+
+  if (!resp) { toast('发送失败：网络错误','err'); return; }
+  if (resp.status === 403 || resp.status === 401) { showLogin(); return; }
+  if (!resp.ok) { toast('发送失败 ('+resp.status+')','err'); return; }
 
   const reader = resp.body.getReader();
   const decoder = new TextDecoder();
@@ -336,10 +444,28 @@ function showTyping() { document.getElementById('typing').classList.add('show');
 function hideTyping() { document.getElementById('typing').classList.remove('show'); }
 function updateFooter() {
   if (activeId) {
-    fetch(api('/v1/life/'+activeId)).then(r=>r.json()).then(i=>{
-      document.getElementById('sidebarFooter').textContent = i.relation_label+' · '+i.em_total+'EM · '+i.memory_count+'记忆';
-    }).catch(()=>{});
+    apiFetch('/v1/life/'+activeId).then(r => r && r.json()).then(i => {
+      if (!i) return;
+      document.getElementById('chName').textContent = i.name;
+      document.getElementById('chMeta').textContent = i.relation_label+' · '+i.em_total+'EM · '+i.memory_count+'记忆';
+      document.getElementById('sidebarFooter').textContent = '用户: '+USER;
+    });
   }
+}
+
+async function showMemories() {
+  if (!activeId) return toast('请先选择一个生命','warn');
+  document.getElementById('memoryDialog').classList.add('show');
+  document.getElementById('memoryList').innerHTML = '<p style="color:var(--text2)">加载中…</p>';
+  const r = await apiFetch('/v1/life/'+activeId+'/memory');
+  const div = document.getElementById('memoryList');
+  if (!r) { div.innerHTML = '<p style="color:var(--danger)">加载失败</p>'; return; }
+  const mems = await r.json();
+  if (!mems || mems.length===0) { div.innerHTML = '<p style="color:var(--text2)">暂无记忆</p>'; return; }
+  const typeLabels = {fact:'事实',preference:'偏好',emotion:'情绪',goal:'目标',event:'事件',relation:'关系',interpretation:'关联发现'};
+  div.innerHTML = mems.slice(0,50).map(m =>
+    '<div class="mem-item"><div class="mem-type">'+(typeLabels[m.type]||m.type)+' · 重要性 '+Math.round(m.importance*100)+'%</div><div class="mem-text">'+m.content+'</div>'+m.keywords.map(k=>'<span class="mem-keyword">'+k+'</span>').join('')+'<div class="mem-meta">'+new Date(m.created_at).toLocaleDateString('zh-CN')+'</div></div>'
+  ).join('') + (mems.length>50 ? '<p style="color:var(--text2);margin-top:8px">仅显示最近 50 条（共 '+mems.length+' 条）</p>' : '');
 }
 
 function renderSidebar() {
@@ -347,15 +473,15 @@ function renderSidebar() {
     const colors = ['#58a6ff','#7ee787','#f0883e','#a371f7','#f778ba','#e94560'];
     const c = colors[l.name.charCodeAt(0)%colors.length];
     const labels = {warm_companion:'温暖陪伴',rational_scholar:'理性学者',genki_cheerful:'元气活力',introspective_poet:'内省诗人',rebel_youth:'反骨少年'};
-    return '<div class="life-item'+(l.id===activeId?' active':'')+'" onclick="select(\''+l.id+'\')"><div class="avatar" style="background:'+c+'">'+l.name[0]+'</div><div class="info"><div class="name">'+l.name+'</div><div class="meta">'+(labels[l.archetype]||l.archetype)+'</div></div><button class="del" onclick="event.stopPropagation();del(\''+l.id+'\')">×</button></div>';
+    return '<div class="life-item'+(l.id===activeId?' active':'')+'" onclick="select(\''+l.id+'\')"><div class="avatar" style="background:'+c+'">'+l.name[0]+'</div><div class="info"><div class="name">'+l.name+'</div><div class="meta">'+(labels[l.archetype]||l.archetype)+'</div></div><div class="actions"><button title="删除" onclick="event.stopPropagation();del(\''+l.id+'\')">×</button></div></div>';
   }).join('');
 }
 
 async function del(id) {
-  if (!confirm('删除？')) return;
-  await fetch(api('/v1/life/'+id), {method:'DELETE'});
+  if (!confirm('确认删除？')) return;
+  await apiFetch('/v1/life/'+id, {method:'DELETE'});
   lives = lives.filter(l=>l.id!==id); saveLives();
-  if (activeId===id) activeId = lives.length>0 ? lives[0].id : null;
+  if (activeId===id) { activeId = lives.length>0 ? lives[0].id : null; document.getElementById('chatHeader').classList.remove('show'); }
   if (activeId) select(activeId); else document.getElementById('chat').innerHTML = '<div class="empty"><div class="icon">✨</div><div>创建一个数字生命</div></div>';
   renderSidebar();
 }
